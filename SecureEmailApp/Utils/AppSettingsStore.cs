@@ -7,6 +7,15 @@ public static class AppSettingsStore
     private static readonly object SyncRoot = new();
     private static string? _activeConfigPath;
 
+    public static string ConfigFilesDirectory
+    {
+        get
+        {
+            var baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return Path.Combine(baseDir, "SecureEmailApp", "Configs");
+        }
+    }
+
     public static string DefaultUserConfigPath
     {
         get
@@ -28,6 +37,11 @@ public static class AppSettingsStore
                 return _activeConfigPath!;
             }
         }
+    }
+
+    public static void EnsureConfigDirectoryExists()
+    {
+        Directory.CreateDirectory(ConfigFilesDirectory);
     }
 
     public static void SetActiveConfigPath(string path)
@@ -103,6 +117,8 @@ public static class AppSettingsStore
 
     private static void EnsureActiveConfigPathInitialized()
     {
+        EnsureConfigDirectoryExists();
+
         if (!string.IsNullOrWhiteSpace(_activeConfigPath))
         {
             return;
