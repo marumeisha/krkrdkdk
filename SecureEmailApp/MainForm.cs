@@ -31,6 +31,8 @@ public partial class MainForm : Form
 
     private void RefreshUiFromConfig()
     {
+        activeConfigPathTextBox.Text = AppSettingsStore.ActiveConfigPath;
+
         var smtp = EmailHelper.LoadSmtpSettings();
         var imap = EmailHelper.LoadImapSettings();
 
@@ -55,7 +57,7 @@ public partial class MainForm : Form
 
         RefreshKeyUi();
 
-        SetStatus("已从配置加载设置。");
+        SetStatus($"已从配置加载设置：{AppSettingsStore.ActiveConfigPath}");
         _ = RefreshOAuthAccountStatusAsync(smtp);
     }
 
@@ -221,6 +223,27 @@ public partial class MainForm : Form
         try
         {
             SaveUiToConfig();
+
+            using var sfd = new SaveFileDialog
+            {
+                Title = "保存并导出配置文件",
+                Filter = "配置文件 (*.config)|*.config|XML 文件 (*.xml)|*.xml|所有文件 (*.*)|*.*",
+                AddExtension = true,
+                DefaultExt = "config",
+                FileName = Path.GetFileName(AppSettingsStore.ActiveConfigPath),
+                InitialDirectory = Path.GetDirectoryName(AppSettingsStore.ActiveConfigPath),
+                OverwritePrompt = true
+            };
+
+            if (sfd.ShowDialog(this) == DialogResult.OK)
+            {
+                AppSettingsStore.ExportActiveConfigTo(sfd.FileName, overwrite: true);
+                SetStatus($"已保存并导出配置：{sfd.FileName}");
+            }
+            else
+            {
+                SetStatus($"已保存配置：{AppSettingsStore.ActiveConfigPath}");
+            }
         }
         catch (Exception ex)
         {
@@ -232,6 +255,22 @@ public partial class MainForm : Form
     {
         try
         {
+            using var ofd = new OpenFileDialog
+            {
+                Title = "加载/切换配置文件",
+                Filter = "配置文件 (*.config)|*.config|XML 文件 (*.xml)|*.xml|所有文件 (*.*)|*.*",
+                CheckFileExists = false,
+                AddExtension = true,
+                DefaultExt = "config",
+                FileName = Path.GetFileName(AppSettingsStore.ActiveConfigPath),
+                InitialDirectory = Path.GetDirectoryName(AppSettingsStore.ActiveConfigPath)
+            };
+
+            if (ofd.ShowDialog(this) == DialogResult.OK)
+            {
+                AppSettingsStore.SetActiveConfigPath(ofd.FileName);
+            }
+
             RefreshUiFromConfig();
             RefreshKeyUi();
         }

@@ -55,6 +55,8 @@ partial class MainForm
     private Button reloadSettingsButton;
     private Button switchAccountButton;
     private Button clearMailCacheButton;
+    private Label activeConfigPathLabel;
+    private TextBox activeConfigPathTextBox;
 
     private TextBox myKeysDirTextBox;
     private TextBox myPublicKeyPathTextBox;
@@ -119,6 +121,8 @@ partial class MainForm
         this.reloadSettingsButton = new Button();
         this.switchAccountButton = new Button();
         this.clearMailCacheButton = new Button();
+        this.activeConfigPathLabel = new Label();
+        this.activeConfigPathTextBox = new TextBox();
         this.keysInfoGroup = new GroupBox();
         this.keysDirLabel = new Label();
         this.pubLabel = new Label();
@@ -429,21 +433,21 @@ partial class MainForm
         // settings buttons
         this.reloadSettingsButton.Location = new Point(12, 440);
         this.reloadSettingsButton.Name = "reloadSettingsButton";
-        this.reloadSettingsButton.Size = new Size(120, 36);
+        this.reloadSettingsButton.Size = new Size(160, 36);
         this.reloadSettingsButton.TabIndex = 2;
-        this.reloadSettingsButton.Text = "重新加载";
+        this.reloadSettingsButton.Text = "加载/切换配置文件";
         this.reloadSettingsButton.UseVisualStyleBackColor = true;
         this.reloadSettingsButton.Click += reloadSettingsButton_Click;
 
-        this.saveSettingsButton.Location = new Point(150, 440);
+        this.saveSettingsButton.Location = new Point(190, 440);
         this.saveSettingsButton.Name = "saveSettingsButton";
-        this.saveSettingsButton.Size = new Size(120, 36);
+        this.saveSettingsButton.Size = new Size(170, 36);
         this.saveSettingsButton.TabIndex = 3;
-        this.saveSettingsButton.Text = "保存";
+        this.saveSettingsButton.Text = "保存并导出配置";
         this.saveSettingsButton.UseVisualStyleBackColor = true;
         this.saveSettingsButton.Click += saveSettingsButton_Click;
 
-        this.switchAccountButton.Location = new Point(288, 440);
+        this.switchAccountButton.Location = new Point(378, 440);
         this.switchAccountButton.Name = "switchAccountButton";
         this.switchAccountButton.Size = new Size(120, 36);
         this.switchAccountButton.TabIndex = 4;
@@ -451,7 +455,7 @@ partial class MainForm
         this.switchAccountButton.UseVisualStyleBackColor = true;
         this.switchAccountButton.Click += switchAccountButton_Click;
 
-        this.clearMailCacheButton.Location = new Point(426, 440);
+        this.clearMailCacheButton.Location = new Point(516, 440);
         this.clearMailCacheButton.Name = "clearMailCacheButton";
         this.clearMailCacheButton.Size = new Size(140, 36);
         this.clearMailCacheButton.TabIndex = 5;
@@ -459,12 +463,27 @@ partial class MainForm
         this.clearMailCacheButton.UseVisualStyleBackColor = true;
         this.clearMailCacheButton.Click += clearMailCacheButton_Click;
 
+        this.activeConfigPathLabel.AutoSize = true;
+        this.activeConfigPathLabel.Location = new Point(12, 500);
+        this.activeConfigPathLabel.Name = "activeConfigPathLabel";
+        this.activeConfigPathLabel.Size = new Size(92, 17);
+        this.activeConfigPathLabel.TabIndex = 6;
+        this.activeConfigPathLabel.Text = "当前配置文件";
+
+        this.activeConfigPathTextBox.Location = new Point(112, 496);
+        this.activeConfigPathTextBox.Name = "activeConfigPathTextBox";
+        this.activeConfigPathTextBox.ReadOnly = true;
+        this.activeConfigPathTextBox.Size = new Size(830, 23);
+        this.activeConfigPathTextBox.TabIndex = 7;
+
         this.settingsTab.Controls.Add(this.smtpGroup);
         this.settingsTab.Controls.Add(this.imapGroup);
         this.settingsTab.Controls.Add(this.reloadSettingsButton);
         this.settingsTab.Controls.Add(this.saveSettingsButton);
         this.settingsTab.Controls.Add(this.switchAccountButton);
         this.settingsTab.Controls.Add(this.clearMailCacheButton);
+        this.settingsTab.Controls.Add(this.activeConfigPathLabel);
+        this.settingsTab.Controls.Add(this.activeConfigPathTextBox);
 
         // keysInfoGroup
         this.keysInfoGroup.Controls.Add(this.keysDirLabel);
