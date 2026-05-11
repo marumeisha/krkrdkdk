@@ -1,0 +1,9 @@
+.vs/
+bin/
+obj/
+SecureEmailApp/bin/
+SecureEmailApp/obj/
+dist/
+**/publish/
+*.user
+*.suo
