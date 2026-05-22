@@ -32,7 +32,6 @@ public partial class MainForm : Form
             }
 
             RefreshUiFromConfig();
-            RefreshKeyUi();
         };
     }
 
@@ -233,7 +232,6 @@ public partial class MainForm : Form
             }
 
             RefreshUiFromConfig();
-            RefreshKeyUi();
         }
         catch (Exception ex)
         {
@@ -297,7 +295,6 @@ public partial class MainForm : Form
             ClearMailCaches(closeOpenedForms: true);
 
             RefreshUiFromConfig();
-            RefreshKeyUi();
 
             var mode = oauth2CheckBox.Checked ? "OAuth2" : "密码模式";
             SetStatus($"已切换账号（{mode}）。任何已打开的窗体已自动关闭。请重新打开收件箱或写邮件。");

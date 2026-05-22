@@ -116,7 +116,7 @@ public sealed class SettingsService
             return;
         }
 
-        _ = Path.GetFullPath(Environment.ExpandEnvironmentVariables(dir));
+        ValidatePath(dir);
         SetOrAdd(settings, "KeysDirectory", dir);
 
         SaveKeyPath(settings, "MyPublicKeyPath", keySettings.MyPublicKeyPath.Trim());
@@ -135,8 +135,13 @@ public sealed class SettingsService
             return;
         }
 
-        _ = Path.GetFullPath(Environment.ExpandEnvironmentVariables(value));
+        ValidatePath(value);
         SetOrAdd(settings, key, value);
+    }
+
+    private static void ValidatePath(string path)
+    {
+        _ = Path.GetFullPath(Environment.ExpandEnvironmentVariables(path));
     }
 
     private static void SetOrAdd(KeyValueConfigurationCollection settings, string key, string value)
