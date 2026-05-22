@@ -52,9 +52,11 @@ partial class MainForm
     private NumericUpDown inboxMaxCountNumeric;
 
     private Button saveSettingsButton;
+    private Button exportConfigButton;
     private Button reloadSettingsButton;
     private Button switchAccountButton;
     private Button clearMailCacheButton;
+    private Button openConfigFolderButton;
     private Label activeConfigPathLabel;
     private TextBox activeConfigPathTextBox;
 
@@ -118,9 +120,11 @@ partial class MainForm
         this.inboxMaxCountLabel = new Label();
         this.inboxMaxCountNumeric = new NumericUpDown();
         this.saveSettingsButton = new Button();
+        this.exportConfigButton = new Button();
         this.reloadSettingsButton = new Button();
         this.switchAccountButton = new Button();
         this.clearMailCacheButton = new Button();
+        this.openConfigFolderButton = new Button();
         this.activeConfigPathLabel = new Label();
         this.activeConfigPathTextBox = new TextBox();
         this.keysInfoGroup = new GroupBox();
@@ -441,27 +445,43 @@ partial class MainForm
 
         this.saveSettingsButton.Location = new Point(190, 440);
         this.saveSettingsButton.Name = "saveSettingsButton";
-        this.saveSettingsButton.Size = new Size(170, 36);
+        this.saveSettingsButton.Size = new Size(120, 36);
         this.saveSettingsButton.TabIndex = 3;
-        this.saveSettingsButton.Text = "保存并导出配置";
+        this.saveSettingsButton.Text = "保存配置";
         this.saveSettingsButton.UseVisualStyleBackColor = true;
         this.saveSettingsButton.Click += saveSettingsButton_Click;
 
-        this.switchAccountButton.Location = new Point(378, 440);
+        this.exportConfigButton.Location = new Point(328, 440);
+        this.exportConfigButton.Name = "exportConfigButton";
+        this.exportConfigButton.Size = new Size(140, 36);
+        this.exportConfigButton.TabIndex = 4;
+        this.exportConfigButton.Text = "导出配置文件";
+        this.exportConfigButton.UseVisualStyleBackColor = true;
+        this.exportConfigButton.Click += exportConfigButton_Click;
+
+        this.switchAccountButton.Location = new Point(486, 440);
         this.switchAccountButton.Name = "switchAccountButton";
         this.switchAccountButton.Size = new Size(120, 36);
-        this.switchAccountButton.TabIndex = 4;
+        this.switchAccountButton.TabIndex = 5;
         this.switchAccountButton.Text = "切换账号";
         this.switchAccountButton.UseVisualStyleBackColor = true;
         this.switchAccountButton.Click += switchAccountButton_Click;
 
-        this.clearMailCacheButton.Location = new Point(516, 440);
+        this.clearMailCacheButton.Location = new Point(624, 440);
         this.clearMailCacheButton.Name = "clearMailCacheButton";
         this.clearMailCacheButton.Size = new Size(140, 36);
-        this.clearMailCacheButton.TabIndex = 5;
+        this.clearMailCacheButton.TabIndex = 6;
         this.clearMailCacheButton.Text = "清除邮件缓存";
         this.clearMailCacheButton.UseVisualStyleBackColor = true;
         this.clearMailCacheButton.Click += clearMailCacheButton_Click;
+
+        this.openConfigFolderButton.Location = new Point(782, 440);
+        this.openConfigFolderButton.Name = "openConfigFolderButton";
+        this.openConfigFolderButton.Size = new Size(160, 36);
+        this.openConfigFolderButton.TabIndex = 7;
+        this.openConfigFolderButton.Text = "打开配置目录";
+        this.openConfigFolderButton.UseVisualStyleBackColor = true;
+        this.openConfigFolderButton.Click += openConfigFolderButton_Click;
 
         this.activeConfigPathLabel.AutoSize = true;
         this.activeConfigPathLabel.Location = new Point(12, 500);
@@ -480,8 +500,10 @@ partial class MainForm
         this.settingsTab.Controls.Add(this.imapGroup);
         this.settingsTab.Controls.Add(this.reloadSettingsButton);
         this.settingsTab.Controls.Add(this.saveSettingsButton);
+        this.settingsTab.Controls.Add(this.exportConfigButton);
         this.settingsTab.Controls.Add(this.switchAccountButton);
         this.settingsTab.Controls.Add(this.clearMailCacheButton);
+        this.settingsTab.Controls.Add(this.openConfigFolderButton);
         this.settingsTab.Controls.Add(this.activeConfigPathLabel);
         this.settingsTab.Controls.Add(this.activeConfigPathTextBox);
 

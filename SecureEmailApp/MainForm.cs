@@ -7,10 +7,13 @@ public partial class MainForm : Form
 {
     private Forms.ComposeForm? _composeForm;
     private Forms.InboxForm? _inboxForm;
+    private const string PasswordLabelText = "Password";
+    private const string PasswordDisabledLabelText = "Password (OAuth2 disabled)";
 
     public MainForm()
     {
         InitializeComponent();
+        oauth2CheckBox.CheckedChanged += oauth2CheckBox_CheckedChanged;
         OAuthHelper.SignedInAccountChanged += OnOAuthSignedInAccountChanged;
         FormClosed += (_, _) => OAuthHelper.SignedInAccountChanged -= OnOAuthSignedInAccountChanged;
         Load += (_, _) =>
@@ -31,6 +34,7 @@ public partial class MainForm : Form
 
     private void RefreshUiFromConfig()
     {
+        AppSettingsStore.EnsureConfigDirectoryExists();
         activeConfigPathTextBox.Text = AppSettingsStore.ActiveConfigPath;
 
         var smtp = EmailHelper.LoadSmtpSettings();
@@ -54,6 +58,7 @@ public partial class MainForm : Form
         imapPasswordTextBox.Text = imap.Password;
 
         inboxMaxCountNumeric.Value = ClampToRange(EmailHelper.LoadInboxMaxCount(), (int)inboxMaxCountNumeric.Minimum, (int)inboxMaxCountNumeric.Maximum);
+        ApplyOAuth2UiState(showStatus: false);
 
         RefreshKeyUi();
 
@@ -218,32 +223,46 @@ public partial class MainForm : Form
         statusLabel.Text = text;
     }
 
+    private void ApplyOAuth2UiState(bool showStatus)
+    {
+        var useOAuth2 = oauth2CheckBox.Checked;
+        smtpPasswordTextBox.Enabled = !useOAuth2;
+        imapPasswordTextBox.Enabled = !useOAuth2;
+        smtpPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
+        imapPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
+
+        if (showStatus)
+        {
+            SetStatus(useOAuth2
+                ? "OAuth2 已启用：SMTP/IMAP 密码不会被使用。"
+                : "密码模式已启用：请填写 SMTP/IMAP 密码。"
+            );
+        }
+    }
+
+    private void oauth2CheckBox_CheckedChanged(object? sender, EventArgs e)
+    {
+        ApplyOAuth2UiState(showStatus: true);
+    }
+
+    private static string GetConfigDialogDirectory()
+    {
+        AppSettingsStore.EnsureConfigDirectoryExists();
+        var currentDir = Path.GetDirectoryName(AppSettingsStore.ActiveConfigPath);
+        if (!string.IsNullOrWhiteSpace(currentDir) && Directory.Exists(currentDir))
+        {
+            return currentDir;
+        }
+
+        return AppSettingsStore.ConfigFilesDirectory;
+    }
+
     private void saveSettingsButton_Click(object sender, EventArgs e)
     {
         try
         {
             SaveUiToConfig();
-
-            using var sfd = new SaveFileDialog
-            {
-                Title = "保存并导出配置文件",
-                Filter = "配置文件 (*.config)|*.config|XML 文件 (*.xml)|*.xml|所有文件 (*.*)|*.*",
-                AddExtension = true,
-                DefaultExt = "config",
-                FileName = Path.GetFileName(AppSettingsStore.ActiveConfigPath),
-                InitialDirectory = Path.GetDirectoryName(AppSettingsStore.ActiveConfigPath),
-                OverwritePrompt = true
-            };
-
-            if (sfd.ShowDialog(this) == DialogResult.OK)
-            {
-                AppSettingsStore.ExportActiveConfigTo(sfd.FileName, overwrite: true);
-                SetStatus($"已保存并导出配置：{sfd.FileName}");
-            }
-            else
-            {
-                SetStatus($"已保存配置：{AppSettingsStore.ActiveConfigPath}");
-            }
+            SetStatus($"已保存配置：{AppSettingsStore.ActiveConfigPath}");
         }
         catch (Exception ex)
         {
@@ -263,7 +282,7 @@ public partial class MainForm : Form
                 AddExtension = true,
                 DefaultExt = "config",
                 FileName = Path.GetFileName(AppSettingsStore.ActiveConfigPath),
-                InitialDirectory = Path.GetDirectoryName(AppSettingsStore.ActiveConfigPath)
+                InitialDirectory = GetConfigDialogDirectory()
             };
 
             if (ofd.ShowDialog(this) == DialogResult.OK)
@@ -277,6 +296,55 @@ public partial class MainForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, "加载失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void exportConfigButton_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            SaveUiToConfig();
+
+            using var sfd = new SaveFileDialog
+            {
+                Title = "导出配置文件",
+                Filter = "配置文件 (*.config)|*.config|XML 文件 (*.xml)|*.xml|所有文件 (*.*)|*.*",
+                AddExtension = true,
+                DefaultExt = "config",
+                FileName = Path.GetFileName(AppSettingsStore.ActiveConfigPath),
+                InitialDirectory = GetConfigDialogDirectory(),
+                OverwritePrompt = true
+            };
+
+            if (sfd.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            AppSettingsStore.ExportActiveConfigTo(sfd.FileName, overwrite: true);
+            SetStatus($"已导出配置：{sfd.FileName}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "导出失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void openConfigFolderButton_Click(object sender, EventArgs e)
+    {
+        try
+        {
+            AppSettingsStore.EnsureConfigDirectoryExists();
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = AppSettingsStore.ConfigFilesDirectory,
+                UseShellExecute = true
+            });
+            SetStatus($"配置目录：{AppSettingsStore.ConfigFilesDirectory}");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "打开失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
