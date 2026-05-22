@@ -13,7 +13,25 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
-        oauth2CheckBox.CheckedChanged += oauth2CheckBox_CheckedChanged;
+
+        // Settings panel events
+        _settingsPanel.oauth2CheckBox.CheckedChanged += oauth2CheckBox_CheckedChanged;
+        _settingsPanel.saveSettingsButton.Click += saveSettingsButton_Click;
+        _settingsPanel.reloadSettingsButton.Click += reloadSettingsButton_Click;
+        _settingsPanel.exportConfigButton.Click += exportConfigButton_Click;
+        _settingsPanel.switchAccountButton.Click += switchAccountButton_Click;
+        _settingsPanel.clearMailCacheButton.Click += clearMailCacheButton_Click;
+        _settingsPanel.openConfigFolderButton.Click += openConfigFolderButton_Click;
+
+        // Keys panel events
+        _keysPanel.generateKeysButton.Click += generateKeysButton_Click;
+        _keysPanel.exportPublicKeyButton.Click += exportPublicKeyButton_Click;
+        _keysPanel.openKeysFolderButton.Click += openKeysFolderButton_Click;
+
+        // Actions panel events
+        _actionsPanel.composeButton.Click += composeButton_Click;
+        _actionsPanel.inboxButton.Click += inboxButton_Click;
+
         OAuthHelper.SignedInAccountChanged += OnOAuthSignedInAccountChanged;
         FormClosed += (_, _) => OAuthHelper.SignedInAccountChanged -= OnOAuthSignedInAccountChanged;
         Load += (_, _) =>
@@ -32,32 +50,69 @@ public partial class MainForm : Form
         };
     }
 
+    private void NavButton_Click(object? sender, EventArgs e)
+    {
+        if (sender is not Button btn) return;
+
+        this.contentPanel.Controls.Clear();
+
+        if (btn == this.navSettingsButton)
+        {
+            this.contentPanel.Controls.Add(this._settingsPanel);
+        }
+        else if (btn == this.navKeysButton)
+        {
+            this.contentPanel.Controls.Add(this._keysPanel);
+        }
+        else if (btn == this.navActionsButton)
+        {
+            this.contentPanel.Controls.Add(this._actionsPanel);
+        }
+
+        this.SetActiveNavButton(btn);
+    }
+
+    private void SetActiveNavButton(Button active)
+    {
+        if (_activeNavButton != null)
+        {
+            _activeNavButton.BackColor = navPanel.BackColor;
+            _activeNavButton.ForeColor = SystemColors.ControlText;
+            _activeNavButton.Font = new Font("Microsoft YaHei", 11);
+        }
+
+        _activeNavButton = active;
+        _activeNavButton.BackColor = Color.FromArgb(0, 120, 212);
+        _activeNavButton.ForeColor = Color.White;
+        _activeNavButton.Font = new Font("Microsoft YaHei", 11, FontStyle.Bold);
+    }
+
     private void RefreshUiFromConfig()
     {
         AppSettingsStore.EnsureConfigDirectoryExists();
-        activeConfigPathTextBox.Text = AppSettingsStore.ActiveConfigPath;
+        _settingsPanel.activeConfigPathTextBox.Text = AppSettingsStore.ActiveConfigPath;
 
         var smtp = EmailHelper.LoadSmtpSettings();
         var imap = EmailHelper.LoadImapSettings();
 
-        smtpHostTextBox.Text = smtp.Host;
-        smtpPortNumeric.Value = ClampToRange(smtp.Port, (int)smtpPortNumeric.Minimum, (int)smtpPortNumeric.Maximum);
-        smtpSslCheckBox.Checked = smtp.UseSsl;
-        smtpUserTextBox.Text = smtp.User;
-        smtpPasswordTextBox.Text = smtp.Password;
-        fromNameTextBox.Text = smtp.FromDisplayName;
-        fromAddressTextBox.Text = smtp.FromAddress;
+        _settingsPanel.smtpHostTextBox.Text = smtp.Host;
+        _settingsPanel.smtpPortNumeric.Value = ClampToRange(smtp.Port, (int)_settingsPanel.smtpPortNumeric.Minimum, (int)_settingsPanel.smtpPortNumeric.Maximum);
+        _settingsPanel.smtpSslCheckBox.Checked = smtp.UseSsl;
+        _settingsPanel.smtpUserTextBox.Text = smtp.User;
+        _settingsPanel.smtpPasswordTextBox.Text = smtp.Password;
+        _settingsPanel.fromNameTextBox.Text = smtp.FromDisplayName;
+        _settingsPanel.fromAddressTextBox.Text = smtp.FromAddress;
 
-        oauth2CheckBox.Checked = smtp.UseOAuth2;
-        oauthClientIdTextBox.Text = smtp.OAuthClientId;
+        _settingsPanel.oauth2CheckBox.Checked = smtp.UseOAuth2;
+        _settingsPanel.oauthClientIdTextBox.Text = smtp.OAuthClientId;
 
-        imapHostTextBox.Text = imap.Host;
-        imapPortNumeric.Value = ClampToRange(imap.Port, (int)imapPortNumeric.Minimum, (int)imapPortNumeric.Maximum);
-        imapSslCheckBox.Checked = imap.UseSsl;
-        imapUserTextBox.Text = imap.User;
-        imapPasswordTextBox.Text = imap.Password;
+        _settingsPanel.imapHostTextBox.Text = imap.Host;
+        _settingsPanel.imapPortNumeric.Value = ClampToRange(imap.Port, (int)_settingsPanel.imapPortNumeric.Minimum, (int)_settingsPanel.imapPortNumeric.Maximum);
+        _settingsPanel.imapSslCheckBox.Checked = imap.UseSsl;
+        _settingsPanel.imapUserTextBox.Text = imap.User;
+        _settingsPanel.imapPasswordTextBox.Text = imap.Password;
 
-        inboxMaxCountNumeric.Value = ClampToRange(EmailHelper.LoadInboxMaxCount(), (int)inboxMaxCountNumeric.Minimum, (int)inboxMaxCountNumeric.Maximum);
+        _settingsPanel.inboxMaxCountNumeric.Value = ClampToRange(EmailHelper.LoadInboxMaxCount(), (int)_settingsPanel.inboxMaxCountNumeric.Minimum, (int)_settingsPanel.inboxMaxCountNumeric.Maximum);
         ApplyOAuth2UiState(showStatus: false);
 
         RefreshKeyUi();
@@ -117,29 +172,28 @@ public partial class MainForm : Form
         var config = AppSettingsStore.OpenWritableConfiguration();
         var settings = config.AppSettings.Settings;
 
-        SetOrAdd(settings, "UseOAuth2", oauth2CheckBox.Checked.ToString().ToLowerInvariant());
-        SetOrAdd(settings, "OAuthClientId", oauthClientIdTextBox.Text.Trim());
+        SetOrAdd(settings, "UseOAuth2", _settingsPanel.oauth2CheckBox.Checked.ToString().ToLowerInvariant());
+        SetOrAdd(settings, "OAuthClientId", _settingsPanel.oauthClientIdTextBox.Text.Trim());
         if (settings["OAuthTenant"] is null)
         {
-            // Personal Outlook account default
             SetOrAdd(settings, "OAuthTenant", "consumers");
         }
 
-        SetOrAdd(settings, "SmtpHost", smtpHostTextBox.Text.Trim());
-        SetOrAdd(settings, "SmtpPort", ((int)smtpPortNumeric.Value).ToString());
-        SetOrAdd(settings, "SmtpUseSsl", smtpSslCheckBox.Checked.ToString().ToLowerInvariant());
-        SetOrAdd(settings, "SmtpUser", smtpUserTextBox.Text.Trim());
-        SetOrAdd(settings, "SmtpPassword", smtpPasswordTextBox.Text);
-        SetOrAdd(settings, "FromDisplayName", fromNameTextBox.Text.Trim());
-        SetOrAdd(settings, "FromAddress", fromAddressTextBox.Text.Trim());
+        SetOrAdd(settings, "SmtpHost", _settingsPanel.smtpHostTextBox.Text.Trim());
+        SetOrAdd(settings, "SmtpPort", ((int)_settingsPanel.smtpPortNumeric.Value).ToString());
+        SetOrAdd(settings, "SmtpUseSsl", _settingsPanel.smtpSslCheckBox.Checked.ToString().ToLowerInvariant());
+        SetOrAdd(settings, "SmtpUser", _settingsPanel.smtpUserTextBox.Text.Trim());
+        SetOrAdd(settings, "SmtpPassword", _settingsPanel.smtpPasswordTextBox.Text);
+        SetOrAdd(settings, "FromDisplayName", _settingsPanel.fromNameTextBox.Text.Trim());
+        SetOrAdd(settings, "FromAddress", _settingsPanel.fromAddressTextBox.Text.Trim());
 
-        SetOrAdd(settings, "ImapHost", imapHostTextBox.Text.Trim());
-        SetOrAdd(settings, "ImapPort", ((int)imapPortNumeric.Value).ToString());
-        SetOrAdd(settings, "ImapUseSsl", imapSslCheckBox.Checked.ToString().ToLowerInvariant());
-        SetOrAdd(settings, "ImapUser", imapUserTextBox.Text.Trim());
-        SetOrAdd(settings, "ImapPassword", imapPasswordTextBox.Text);
+        SetOrAdd(settings, "ImapHost", _settingsPanel.imapHostTextBox.Text.Trim());
+        SetOrAdd(settings, "ImapPort", ((int)_settingsPanel.imapPortNumeric.Value).ToString());
+        SetOrAdd(settings, "ImapUseSsl", _settingsPanel.imapSslCheckBox.Checked.ToString().ToLowerInvariant());
+        SetOrAdd(settings, "ImapUser", _settingsPanel.imapUserTextBox.Text.Trim());
+        SetOrAdd(settings, "ImapPassword", _settingsPanel.imapPasswordTextBox.Text);
 
-        SetOrAdd(settings, "InboxMaxCount", ((int)inboxMaxCountNumeric.Value).ToString());
+        SetOrAdd(settings, "InboxMaxCount", ((int)_settingsPanel.inboxMaxCountNumeric.Value).ToString());
 
         SaveKeysSettingsToConfig(settings);
 
@@ -150,9 +204,8 @@ public partial class MainForm : Form
 
     private void SaveKeysSettingsToConfig(KeyValueConfigurationCollection settings)
     {
-        var dir = myKeysDirTextBox.Text.Trim();
+        var dir = _keysPanel.myKeysDirTextBox.Text.Trim();
 
-        // Empty means use default (LocalAppData\SecureEmailApp\Keys)
         if (string.IsNullOrWhiteSpace(dir))
         {
             if (settings["KeysDirectory"] is not null)
@@ -162,12 +215,11 @@ public partial class MainForm : Form
             return;
         }
 
-        // Validate path format early
         _ = Path.GetFullPath(Environment.ExpandEnvironmentVariables(dir));
         SetOrAdd(settings, "KeysDirectory", dir);
 
-        SaveKeyPath(settings, "MyPublicKeyPath", myPublicKeyPathTextBox.Text.Trim());
-        SaveKeyPath(settings, "MyPrivateKeyPath", myPrivateKeyPathTextBox.Text.Trim());
+        SaveKeyPath(settings, "MyPublicKeyPath", _keysPanel.myPublicKeyPathTextBox.Text.Trim());
+        SaveKeyPath(settings, "MyPrivateKeyPath", _keysPanel.myPrivateKeyPathTextBox.Text.Trim());
     }
 
     private static void SaveKeyPath(KeyValueConfigurationCollection settings, string key, string value)
@@ -210,12 +262,12 @@ public partial class MainForm : Form
 
     private void RefreshKeyUi()
     {
-        myKeysDirTextBox.Text = KeyManager.GetKeysDirectory();
-        myPublicKeyPathTextBox.Text = KeyManager.GetMyPublicKeyPemPath();
-        myPrivateKeyPathTextBox.Text = KeyManager.GetMyPrivateKeyProtectedPath();
+        _keysPanel.myKeysDirTextBox.Text = KeyManager.GetKeysDirectory();
+        _keysPanel.myPublicKeyPathTextBox.Text = KeyManager.GetMyPublicKeyPemPath();
+        _keysPanel.myPrivateKeyPathTextBox.Text = KeyManager.GetMyPrivateKeyProtectedPath();
 
         var haveKeys = File.Exists(KeyManager.GetMyPublicKeyPemPath()) && File.Exists(KeyManager.GetMyPrivateKeyProtectedPath());
-        keysStatusLabel.Text = haveKeys ? "已存在" : "未生成";
+        _keysPanel.keysStatusLabel.Text = haveKeys ? "已存在" : "未生成";
     }
 
     private void SetStatus(string text)
@@ -225,11 +277,11 @@ public partial class MainForm : Form
 
     private void ApplyOAuth2UiState(bool showStatus)
     {
-        var useOAuth2 = oauth2CheckBox.Checked;
-        smtpPasswordTextBox.Enabled = !useOAuth2;
-        imapPasswordTextBox.Enabled = !useOAuth2;
-        smtpPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
-        imapPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
+        var useOAuth2 = _settingsPanel.oauth2CheckBox.Checked;
+        _settingsPanel.smtpPasswordTextBox.Enabled = !useOAuth2;
+        _settingsPanel.imapPasswordTextBox.Enabled = !useOAuth2;
+        _settingsPanel.smtpPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
+        _settingsPanel.imapPassLabel.Text = useOAuth2 ? PasswordDisabledLabelText : PasswordLabelText;
 
         if (showStatus)
         {
@@ -352,17 +404,12 @@ public partial class MainForm : Form
     {
         try
         {
-            // 1. 保存新配置
             SaveUiToConfig();
-
-            // 2. 清除邮件缓存
             ClearMailCaches(closeOpenedForms: true);
-            
-            // 3. 刷新 UI
             RefreshUiFromConfig();
             RefreshKeyUi();
 
-            var mode = oauth2CheckBox.Checked ? "OAuth2" : "密码模式";
+            var mode = _settingsPanel.oauth2CheckBox.Checked ? "OAuth2" : "密码模式";
             SetStatus($"已切换账号（{mode}）。任何已打开的窗体已自动关闭。请重新打开收件箱或写邮件。");
         }
         catch (Exception ex)
